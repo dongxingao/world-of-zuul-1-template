@@ -1,5 +1,9 @@
 # World of Zuul 实践报告
 
+## 原版结构
+
+参见 [原版 UML 类图](doc/zuul.puml)，图中列出了六个类的字段、方法和关系。该图使用 PlantUML 编写，可用 PlantUML 插件或在线 PlantUML 工具生成图片。
+
 ## 原版运行与行为记录
 
 这次我先把原版运行起来，记录启动、帮助、移动和退出时的表现。我在 `world-of-zuul-1-template` 目录执行 `../run.sh`，脚本用 `javac` 编译 `src` 下的 Java 文件，再启动 `cn.edu.whut.sept.zuul.Main`。运行环境是 OpenJDK 24.0.2。
