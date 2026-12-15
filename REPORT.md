@@ -42,3 +42,9 @@ printf '%s\n' help 'go north' 'go east' 'go west' \
 ```
 
 重构命令分派后，可以重放这组输入，检查移动、错误提示和退出行为。若将 `look` 加入游戏，则应更新帮助列表和 `look` 的预期结果。
+
+## 命令分派改进
+
+原来的 `processCommand()` 用多段条件判断处理 `help`、`go` 和 `quit`。现在由 `commandHandlers` 保存命令词和处理方法的对应关系，初始化时注册现有命令。收到输入后，`processCommand()` 查找处理方法并执行。之后增加命令时，可以添加处理方法并注册对应命令词，避免继续扩展条件分支。
+
+未知命令的提示、帮助内容、移动规则和退出行为保持原有表现。命令分派使用的 `CommandHandler` 接口已补充到 [UML 类图](doc/zuul.puml)。

@@ -1,5 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * 管理 World of Zuul 游戏地图、玩家位置和命令循环。
  * 创建游戏实例后，调用 {@link #play()} 开始接收并处理玩家指令。
@@ -13,6 +16,8 @@ public class Game
     private Parser parser;
     /** 玩家当前所在的房间，可用于查找移动方向对应的出口。 */
     private Room currentRoom;
+    /** 将命令词映射到对应的处理逻辑。 */
+    private final Map<String, CommandHandler> commandHandlers;
 
     /**
      * 创建游戏地图，将玩家放在大学正门外，并初始化命令解析器。
@@ -21,6 +26,22 @@ public class Game
     {
         createRooms();
         parser = new Parser();
+        commandHandlers = new HashMap<>();
+        registerCommandHandlers();
+    }
+
+    /** 注册游戏支持的命令及其处理方法。 */
+    private void registerCommandHandlers()
+    {
+        commandHandlers.put("help", command -> {
+            printHelp();
+            return false;
+        });
+        commandHandlers.put("go", command -> {
+            goRoom(command);
+            return false;
+        });
+        commandHandlers.put("quit", this::quit);
     }
 
     /**
@@ -82,31 +103,24 @@ public class Game
     }
 
     /**
-     * 根据命令词分派操作，并提示无法识别的命令。
+     * 根据命令词查找并执行对应的处理方法，未知命令会显示提示。
      *
      * @param command 解析器根据玩家输入生成的命令
      * @return 命令要求结束游戏时返回 {@code true}
      */
     private boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
         if(command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
+        CommandHandler handler = commandHandlers.get(command.getCommandWord());
+        if (handler == null) {
+            System.out.println("I don't know what you mean...");
+            return false;
         }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        return wantToQuit;
+        return handler.handle(command);
     }
 
     /**
@@ -162,5 +176,18 @@ public class Game
         else {
             return true;
         }
+    }
+
+    /** 表示接收命令并返回游戏是否应该结束的处理逻辑。 */
+    @FunctionalInterface
+    private interface CommandHandler
+    {
+        /**
+         * 处理一条游戏命令。
+         *
+         * @param command 待处理的命令
+         * @return 处理后游戏应结束时返回 {@code true}
+         */
+        boolean handle(Command command);
     }
 }
