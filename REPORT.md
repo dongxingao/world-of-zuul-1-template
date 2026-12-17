@@ -41,10 +41,26 @@ printf '%s\n' help 'go north' 'go east' 'go west' \
   go look 'quit now' quit | ../run.sh
 ```
 
-重构命令分派后，可以重放这组输入，检查移动、错误提示和退出行为。若将 `look` 加入游戏，则应更新帮助列表和 `look` 的预期结果。
+这组命令记录的是原版行为。查看加入 `look` 后的测试方法见下文。
 
 ## 命令分派改进
 
 原来的 `processCommand()` 用多段条件判断处理 `help`、`go` 和 `quit`。现在由 `commandHandlers` 保存命令词和处理方法的对应关系，初始化时注册现有命令。收到输入后，`processCommand()` 查找处理方法并执行。之后增加命令时，可以添加处理方法并注册对应命令词，避免继续扩展条件分支。
 
 未知命令的提示、帮助内容、移动规则和退出行为保持原有表现。命令分派使用的 `CommandHandler` 接口已补充到 [UML 类图](doc/zuul.puml)。
+
+## 功能扩充一：房间物品与 `look`
+
+我给 `Room` 加了物品列表，用 `Item` 保存每件物品的描述和重量，重量按克记录。在游戏的命令表中注册了 `look`，帮助列表也会显示它。输入 `look` 可以查看当前位置、出口和全部物品。阶梯教室里放了 650 克的教材和 20 克的粉笔，起点是空房间，查看时会显示 `No items here.`。
+
+我在 `RoomLookTest` 中检查了空房间和多件物品的显示，也用 `help`、`look`、`go east`、`look`、`go west`、`look`、`quit` 走了一遍实际的命令流程。在项目根目录运行以下命令即可复现测试。
+
+```sh
+(
+  set -e
+  test_classes=$(mktemp -d)
+  trap 'rm -rf -- "$test_classes"' EXIT
+  javac -encoding UTF-8 -d "$test_classes" src/cn/edu/whut/sept/zuul/*.java test/RoomLookTest.java
+  java -cp "$test_classes" cn.edu.whut.sept.zuul.RoomLookTest
+)
+```

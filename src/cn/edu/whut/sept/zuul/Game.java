@@ -42,10 +42,14 @@ public class Game
             return false;
         });
         commandHandlers.put("quit", this::quit);
+        commandHandlers.put("look", command -> {
+            lookAround();
+            return false;
+        });
     }
 
     /**
-     * 创建五个房间并设置它们的出口，将大学正门外设为起点。
+     * 创建五个房间并设置出口和示例物品，将大学正门外设为起点。
      */
     private void createRooms()
     {
@@ -70,6 +74,9 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        theater.addItem(new Item("a course textbook", 650));
+        theater.addItem(new Item("a piece of chalk", 20));
 
         currentRoom = outside;
     }
@@ -133,6 +140,13 @@ public class Game
         System.out.println();
         System.out.println("Your command words are:");
         parser.showCommands();
+    }
+
+    /** 响应 {@code look}，显示当前房间的描述、出口和物品。 */
+    private void lookAround()
+    {
+        System.out.println(currentRoom.getLongDescription());
+        System.out.println(currentRoom.getItemDescription());
     }
 
     /**
