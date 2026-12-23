@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * 管理 World of Zuul 游戏地图、玩家位置和命令循环。
@@ -22,12 +23,29 @@ public class Game
     private final Deque<Room> roomHistory = new ArrayDeque<>();
     /** 将命令词映射到对应的处理逻辑。 */
     private final Map<String, CommandHandler> commandHandlers;
+    /** 进入后立即触发传送的房间。 */
+    private Room teleportRoom;
+    /** 传送可能到达的普通房间。 */
+    private Room[] teleportDestinations;
+    /** 用于选择传送落点。 */
+    private final Random random;
 
     /**
      * 创建游戏地图，将玩家放在大学正门外，并初始化命令解析器。
      */
     public Game()
     {
+        this(new Random());
+    }
+
+    /**
+     * 使用指定的随机数生成器创建游戏。
+     *
+     * @param random 用于选择传送落点的随机数生成器
+     */
+    Game(Random random)
+    {
+        this.random = random;
         createRooms();
         parser = new Parser();
         commandHandlers = new HashMap<>();
@@ -57,7 +75,7 @@ public class Game
     }
 
     /**
-     * 创建五个房间并设置出口和示例物品，将大学正门外设为起点。
+     * 创建地图，设置出口、传送落点和示例物品，将大学正门外设为起点。
      */
     private void createRooms()
     {
@@ -68,6 +86,7 @@ public class Game
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
+        teleportRoom = new Room("in a teleport room");
 
         // 出口是单向连接，需要分别设置往返方向。
         outside.setExit("east", theater);
@@ -82,6 +101,8 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+        office.setExit("up", teleportRoom);
+        teleportDestinations = new Room[] {outside, theater, pub, lab};
 
         theater.addItem(new Item("a course textbook", 650));
         theater.addItem(new Item("a piece of chalk", 20));
@@ -158,7 +179,7 @@ public class Game
     }
 
     /**
-     * 响应 {@code go}，沿指定出口移动并显示目标房间的描述。
+     * 响应 {@code go}，沿指定出口移动。进入传送房间时，显示实际落点的描述。
      * 省略方向或对应出口不存在时，输出提示并保持当前位置。
      *
      * @param command 待执行的移动命令，第二个词为出口方向
@@ -176,12 +197,17 @@ public class Game
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
+            return;
         }
-        else {
-            roomHistory.push(currentRoom);
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
+
+        if (nextRoom == teleportRoom) {
+            nextRoom = teleportDestinations[random.nextInt(teleportDestinations.length)];
+            System.out.println("You enter the teleport room and are teleported.");
         }
+
+        roomHistory.push(currentRoom);
+        currentRoom = nextRoom;
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**

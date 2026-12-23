@@ -61,9 +61,15 @@ printf '%s\n' help 'go north' 'go east' 'go west' \
 
 `GameBackTest` 从大学正门外走到计算机实验室，再进入计算机行政办公室，中途尝试走错方向、漏输方向和给 `back` 加参数。测试检查了两次回退后能回到起点，以及回到起点重新移动后还能回退。
 
+## 功能扩充三：传送房间
+
+我在计算机行政办公室加了一个 `up` 出口。从正门外依次输入 `go south`、`go east`、`go up`，进入传送房间后会立即随机到达正门外、阶梯教室、校园酒吧或计算机实验室。游戏会提示传送并显示落点的描述和出口。
+
+进入传送房间和到达落点共用一条移动记录。传送后输入一次 `back` 就能回到办公室，再输入 `back` 可以继续沿路线回退。`GameTeleportTest` 依次验证了四个落点，检查了每个落点的 `look` 输出和传送后的回退。
+
 ## 运行测试
 
-在项目根目录运行以下命令，检查房间物品和多步回退。
+在项目根目录运行以下命令，检查房间物品、多步回退和传送房间。
 
 ```sh
 (
@@ -73,5 +79,6 @@ printf '%s\n' help 'go north' 'go east' 'go west' \
   javac -encoding UTF-8 -d "$test_classes" src/cn/edu/whut/sept/zuul/*.java test/*.java
   java -cp "$test_classes" cn.edu.whut.sept.zuul.RoomLookTest
   java -cp "$test_classes" cn.edu.whut.sept.zuul.GameBackTest
+  java -cp "$test_classes" cn.edu.whut.sept.zuul.GameTeleportTest
 )
 ```
