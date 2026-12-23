@@ -61,7 +61,7 @@ public final class RoomLookTest
         if (responses.length != 8) {
             throw new AssertionError("Unexpected command transcript:\n" + transcript);
         }
-        assertContains(responses[1], "go  quit  help  look");
+        assertContains(responses[1], "go  quit  help  look  back");
         assertContains(responses[2], "You are outside the main entrance of the university.\n");
         assertContains(responses[2], "\nNo items here.\n");
         assertEquals("You are in a lecture theater.\nExits: west\n", responses[3]);

@@ -1,5 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,6 +18,8 @@ public class Game
     private Parser parser;
     /** 玩家当前所在的房间，可用于查找移动方向对应的出口。 */
     private Room currentRoom;
+    /** 保存每次成功移动前所在的房间。 */
+    private final Deque<Room> roomHistory = new ArrayDeque<>();
     /** 将命令词映射到对应的处理逻辑。 */
     private final Map<String, CommandHandler> commandHandlers;
 
@@ -44,6 +48,10 @@ public class Game
         commandHandlers.put("quit", this::quit);
         commandHandlers.put("look", command -> {
             lookAround();
+            return false;
+        });
+        commandHandlers.put("back", command -> {
+            goBack(command);
             return false;
         });
     }
@@ -170,9 +178,32 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            roomHistory.push(currentRoom);
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 响应 {@code back}，取出最近一次移动前所在的房间并返回。
+     *
+     * @param command 待执行的回退命令，应不带参数
+     */
+    private void goBack(Command command)
+    {
+        if (command.hasSecondWord()) {
+            System.out.println("Usage: back");
+            return;
+        }
+
+        Room previousRoom = roomHistory.poll();
+        if (previousRoom == null) {
+            System.out.println("There is no previous room.");
+            return;
+        }
+
+        currentRoom = previousRoom;
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**

@@ -53,14 +53,25 @@ printf '%s\n' help 'go north' 'go east' 'go west' \
 
 我给 `Room` 加了物品列表，用 `Item` 保存每件物品的描述和重量，重量按克记录。在游戏的命令表中注册了 `look`，帮助列表也会显示它。输入 `look` 可以查看当前位置、出口和全部物品。阶梯教室里放了 650 克的教材和 20 克的粉笔，起点是空房间，查看时会显示 `No items here.`。
 
-我在 `RoomLookTest` 中检查了空房间和多件物品的显示，也用 `help`、`look`、`go east`、`look`、`go west`、`look`、`quit` 走了一遍实际的命令流程。在项目根目录运行以下命令即可复现测试。
+我在 `RoomLookTest` 中检查了空房间和多件物品的显示，也用 `help`、`look`、`go east`、`look`、`go west`、`look`、`quit` 走了一遍实际的命令流程。
+
+## 功能扩充二：多步 `back`
+
+我在 `Game` 中用栈保存每次成功移动前所在的房间。每输入一次 `back` 就取出最近记录的房间，连续输入可以沿原路退回起点。移动失败时不会写入记录，历史为空时会显示 `There is no previous room.`。
+
+`GameBackTest` 从大学正门外走到计算机实验室，再进入计算机行政办公室，中途尝试走错方向、漏输方向和给 `back` 加参数。测试检查了两次回退后能回到起点，以及回到起点重新移动后还能回退。
+
+## 运行测试
+
+在项目根目录运行以下命令，检查房间物品和多步回退。
 
 ```sh
 (
   set -e
   test_classes=$(mktemp -d)
   trap 'rm -rf -- "$test_classes"' EXIT
-  javac -encoding UTF-8 -d "$test_classes" src/cn/edu/whut/sept/zuul/*.java test/RoomLookTest.java
+  javac -encoding UTF-8 -d "$test_classes" src/cn/edu/whut/sept/zuul/*.java test/*.java
   java -cp "$test_classes" cn.edu.whut.sept.zuul.RoomLookTest
+  java -cp "$test_classes" cn.edu.whut.sept.zuul.GameBackTest
 )
 ```

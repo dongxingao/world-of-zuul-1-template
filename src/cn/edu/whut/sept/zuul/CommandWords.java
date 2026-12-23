@@ -7,7 +7,7 @@ public class CommandWords
 {
     /** 有效命令词，数组顺序也决定帮助中的显示顺序。 */
     private static final String[] validCommands = {
-            "go", "quit", "help", "look"
+            "go", "quit", "help", "look", "back"
     };
 
     /**
