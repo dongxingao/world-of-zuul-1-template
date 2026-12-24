@@ -1,0 +1,96 @@
+@startuml
+title World of Zuul 最终版 UML 类图
+
+skinparam classAttributeIconSize 0
+left to right direction
+
+class Main {
+    +Main()
+    {static} +main(args: String[]): void
+}
+
+class Game {
+    -parser: Parser
+    -currentRoom: Room
+    -roomHistory: Deque<Room>
+    -commandHandlers: Map<String, CommandHandler>
+    -teleportRoom: Room
+    -teleportDestinations: Room[]
+    -random: Random
+    +Game()
+    ~Game(random: Random)
+    +play(): void
+    -createRooms(): void
+    -registerCommandHandlers(): void
+    -printWelcome(): void
+    -processCommand(command: Command): boolean
+    -printHelp(): void
+    -lookAround(): void
+    -goRoom(command: Command): void
+    -goBack(command: Command): void
+    -quit(command: Command): boolean
+}
+
+interface "Game.CommandHandler" as CommandHandler {
+    +handle(command: Command): boolean
+}
+
+class Parser {
+    -commands: CommandWords
+    -reader: Scanner
+    +Parser()
+    +getCommand(): Command
+    +showCommands(): void
+}
+
+class CommandWords {
+    {static} -validCommands: String[]
+    +CommandWords()
+    +isCommand(aString: String): boolean
+    +showAll(): void
+}
+
+class Command {
+    -commandWord: String
+    -secondWord: String
+    +Command(firstWord: String, secondWord: String)
+    +getCommandWord(): String
+    +getSecondWord(): String
+    +isUnknown(): boolean
+    +hasSecondWord(): boolean
+}
+
+class Room {
+    -description: String
+    -exits: HashMap<String, Room>
+    -items: List<Item>
+    +Room(description: String)
+    +setExit(direction: String, neighbor: Room): void
+    +getExit(direction: String): Room
+    +getShortDescription(): String
+    +getLongDescription(): String
+    +addItem(item: Item): void
+    +getItemDescription(): String
+    -getExitString(): String
+}
+
+class Item {
+    -description: String
+    -weightInGrams: int
+    +Item(description: String, weightInGrams: int)
+    +getDescription(): String
+    +getWeightInGrams(): int
+}
+
+Main ..> Game : 创建并启动
+Game *-- "1" Parser : 持有
+Game --> Room : 当前位置、回退历史和传送配置
+Game ..> Command : 处理
+Game --> CommandHandler : 注册并调用
+CommandHandler ..> Command : 接收
+Parser *-- "1" CommandWords : 持有
+Parser ..> Command : 创建
+Room --> "0..*" Room : 出口连接
+Room --> "0..*" Item : 保存物品
+
+@enduml

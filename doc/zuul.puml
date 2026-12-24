@@ -6,26 +6,20 @@ left to right direction
 
 class Main {
     +Main()
-    +main(args: String[]): void
+    {static} +main(args: String[]): void
 }
 
 class Game {
     -parser: Parser
     -currentRoom: Room
-    -commandHandlers: Map<String, CommandHandler>
     +Game()
     +play(): void
     -createRooms(): void
-    -registerCommandHandlers(): void
     -printWelcome(): void
     -processCommand(command: Command): boolean
     -printHelp(): void
     -goRoom(command: Command): void
     -quit(command: Command): boolean
-}
-
-interface CommandHandler {
-    +handle(command: Command): boolean
 }
 
 class Parser {
@@ -37,7 +31,7 @@ class Parser {
 }
 
 class CommandWords {
-    -validCommands: String[] {static}
+    {static} -validCommands: String[]
     +CommandWords()
     +isCommand(aString: String): boolean
     +showAll(): void
@@ -68,9 +62,8 @@ Main ..> Game : 创建并启动
 Game *-- "1" Parser : 持有
 Game --> "1" Room : 当前房间
 Game ..> Command : 处理
-Game o--> "0..*" CommandHandler : 注册
 Parser *-- "1" CommandWords : 持有
 Parser ..> Command : 创建
-Room "1" --> "0..*" Room : 出口连接
+Room --> "0..*" Room : 出口连接
 
 @enduml
